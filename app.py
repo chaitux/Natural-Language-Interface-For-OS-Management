@@ -1,8 +1,5 @@
 from flask import Flask, request, render_template
 import os
-import sys
-
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from nlp_layer import convert_to_command
 from executor import execute_command
@@ -11,7 +8,7 @@ from validator import validate_command
 
 app = Flask(__name__)
 
-# Set the working directory to flask_app at startup
+# Start in the project folder
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 os.chdir(BASE_DIR)
 
@@ -26,7 +23,7 @@ def index():
     log_content = ""
     dir_items = []
     if request.method == "POST":
-        user_input = request.form.get("command")
+        user_input = request.form.get("command", "")
         if user_input.lower() == "exit":
             return render_template("index.html", output="Application exited.", converted_command="", log_content=log_content, dir_items=[])
         

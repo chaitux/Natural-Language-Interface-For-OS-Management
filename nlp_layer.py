@@ -84,7 +84,8 @@ def extract_dirname(user_input):
 def extract_processname(user_input):
     words = user_input.split()
     for word in words:
-        if word.endswith((".exe")) or word in ["notepad", "calc"]:
+        word = word.lower()
+        if word.endswith(".exe") or word in ["notepad", "calc"]:
             return word + (".exe" if not word.endswith(".exe") else "")
     return None
 
