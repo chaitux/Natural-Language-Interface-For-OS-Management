@@ -33,7 +33,7 @@ def execute_command(command):
                     return f"Error terminating process: taskkill.exe is not available in this environment."
                 return f"Error terminating process: {result.stderr}"
         # Handle file move
-        elif "move" in command:
+        elif command.lower().startswith("move "):
             result = subprocess.run(command, shell=True, capture_output=True, text=True)
             if result.returncode == 0:
                 return "File moved successfully"

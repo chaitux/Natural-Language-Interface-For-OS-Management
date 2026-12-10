@@ -34,15 +34,12 @@ def index():
         
         converted_command = convert_to_command(user_input)
         if not validate_command(converted_command):
-            output = "Warning: Command contains forbidden action"
+            output = "Warning: Command not understood or not allowed"
         else:
             output = execute_command(converted_command)
             if converted_command == "dir":
                 dir_items = parse_dir_output(output)
                 output = ""
-        
-        # Reset working directory after each command
-        os.chdir(BASE_DIR)
     
     try:
         with open(os.path.join(BASE_DIR, "command_log.txt"), "r") as log_file:
@@ -53,4 +50,4 @@ def index():
     return render_template("index.html", output=output, converted_command=converted_command, log_content=log_content, dir_items=dir_items)
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    app.run(host="127.0.0.1", port=5000)

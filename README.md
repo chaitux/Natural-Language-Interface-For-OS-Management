@@ -10,14 +10,18 @@ It works from the terminal or from a small Flask web page.
 1. **Parse** (`nlp_layer.py`): known phrases map straight to commands through a
    lookup table, with file, folder and process names pulled from the sentence.
    Anything not in the table goes to the `google/flan-t5-small` model, which is
-   asked to produce a Windows command.
-2. **Validate** (`validator.py`): blocks destructive commands (`format`,
-   `rmdir`, `del *.*`, `chkdsk`, ...), only allows deleting `.txt`, `.doc` and
-   `.pdf` files, and only allows killing `notepad.exe` or `calc.exe`.
+   asked to produce a Windows command. If a request needs a file or process
+   name and none is given, nothing is run.
+2. **Validate** (`validator.py`): only the command shapes in the table below
+   can run. File names must end in `.txt`, `.doc` or `.pdf`, folders must be
+   Desktop, Documents or Downloads, and only `notepad.exe` or `calc.exe` can be
+   killed. Everything else, including model output that does not match, is
+   rejected.
 3. **Execute** (`executor.py`): runs the command with `subprocess` and returns a
-   readable result; `cd` is handled in-process so the directory change sticks.
-4. **Log** (`logger.py`): every request is appended to `command_log.txt`, which
-   the web page also displays.
+   readable result; `cd` is handled in-process so the directory change sticks
+   between commands.
+4. **Log** (`logger.py`): every request is appended to `command_log.txt` in the
+   project folder, which the web page also displays.
 
 ## Supported phrases
 
@@ -25,7 +29,7 @@ It works from the terminal or from a small Flask web page.
 |----------|-------------|
 | list files in current directory | `dir` |
 | list files in Documents | `dir %USERPROFILE%\Documents` |
-| disc space | `dir C:\` (reports free bytes) |
+| disk space | `dir C:\` (reports free bytes) |
 | create file notes.txt | `type nul > notes.txt` |
 | delete file notes.txt | `del notes.txt` |
 | move to Downloads | `cd %USERPROFILE%\Downloads` |
@@ -62,11 +66,7 @@ Web page (http://127.0.0.1:5000):
 python app.py
 ```
 
-`flask_app/app.py` is an earlier version of the web app without the table view
-for directory listings.
-
 ## Security
 
-This app runs shell commands from user input. The web server binds to
-`0.0.0.0` with Flask debug mode on, so anyone on the same network can reach it.
-Run it only on a trusted machine and network.
+This app runs shell commands from user input. The web server only listens on
+`127.0.0.1`, so it is reachable from your own machine only.

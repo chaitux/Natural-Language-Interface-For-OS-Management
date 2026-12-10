@@ -27,7 +27,7 @@
         </form>
         <div class="mb-4">
             <h2 class="text-lg font-semibold text-gray-700">Converted Command</h2>
-            <p class="p-2 bg-gray-200 rounded-md">{{ converted_command | safe }}</p>
+            <p class="p-2 bg-gray-200 rounded-md">{{ converted_command }}</p>
         </div>
         <div class="mb-4">
             <h2 class="text-lg font-semibold text-gray-700">Output</h2>
@@ -51,12 +51,12 @@
                 </tbody>
             </table>
             {% else %}
-            <pre class="p-2 bg-gray-200 rounded-md">{{ output | safe }}</pre>
+            <pre class="p-2 bg-gray-200 rounded-md">{{ output }}</pre>
             {% endif %}
         </div>
         <div>
             <h2 class="text-lg font-semibold text-gray-700">Command Log</h2>
-            <pre id="log-content" class="p-2 bg-gray-200 rounded-md max-h-64 overflow-y-auto">{{ log_content | safe }}</pre>
+            <pre id="log-content" class="p-2 bg-gray-200 rounded-md max-h-64 overflow-y-auto">{{ log_content }}</pre>
         </div>
     </div>
 </body>

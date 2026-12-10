@@ -15,7 +15,7 @@ def main():
         print(f"Converted command: {command}")
 
         if not validate_command(command):
-            print("Warning: Command contains forbidden action")
+            print("Warning: Command not understood or not allowed")
             continue
 
         output = execute_command(command)

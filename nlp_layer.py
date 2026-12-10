@@ -4,6 +4,7 @@ pipe = pipeline("text2text-generation", model="google/flan-t5-small")
 
 COMMAND_MAPPER = {
     "disc space": "dir C:\\",
+    "disk space": "dir C:\\",
     "list files in current directory": "dir",
     "create file": "type nul > {filename}",
     "delete file": "del {filename}",
@@ -30,23 +31,24 @@ def convert_to_command(user_input):
     for key, command in COMMAND_MAPPER.items():
         if key.lower() in user_input_lower:
             # Replace placeholders with extracted parameters
+            # Return None when a needed name is missing instead of guessing one
             formatted_command = command
             if "{filename}" in formatted_command:
+                if not filename or ("{destdir}" in formatted_command and not destdir):
+                    return None
                 formatted_command = formatted_command.format(
-                    filename=filename or "newfile.txt",
-                    destdir=destdir or "Documents"
+                    filename=filename,
+                    destdir=destdir
                 )
             elif "{dirname}" in formatted_command:
                 formatted_command = formatted_command.format(
                     dirname=dirname or "Documents"
                 )
             elif "{processname}" in formatted_command:
+                if not processname:
+                    return None
                 formatted_command = formatted_command.format(
-                    processname=processname or "notepad.exe"
-                )
-            elif "{destdir}" in formatted_command:
-                formatted_command = formatted_command.format(
-                    destdir=destdir or "Documents"
+                    processname=processname
                 )
             return formatted_command
 
@@ -56,7 +58,9 @@ def convert_to_command(user_input):
         result = pipe(prompt, max_length=50, do_sample=False)[0]['generated_text']
         # Normalize taskkill if returned by NLP model
         if result.lower().startswith("taskkill"):
-            processname = extract_processname(user_input) or "notepad.exe"
+            processname = extract_processname(user_input)
+            if not processname:
+                return None
             return f"C:\\Windows\\System32\\taskkill.exe /IM {processname} /F"
         return result.strip()
     except Exception as e:
@@ -90,6 +94,7 @@ def extract_destdir(user_input):
     for i, word in enumerate(words):
         if word.lower() in ["to", "into"] and i + 1 < len(words):
             next_word = words[i + 1]
-            if next_word in dirs:
-                return next_word
+            for dir_name in dirs:
+                if next_word.lower() == dir_name.lower():
+                    return dir_name
     return None
